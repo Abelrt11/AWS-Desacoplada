@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Lambda (Image) GET /contacts"
+
+Parameters:
+  TableName:
+    Type: String
+    Default: "contacts"
+  ImageUri:
+    Type: String
+    Default: ""
+    Description: "ECR image URI, p.ej. 905418226902.dkr.ecr.us-east-1.amazonaws.com/contacts-get-all:v1"
+  LambdaRoleArn:
+    Type: String
+    Description: "ARN de un rol existente (p. ej., LabRole)"
+  Architecture:
+    Type: String
+    Default: "x86_64"
+    AllowedValues: [ "x86_64", "arm64" ]
+
+Resources:
+  GetAllFn:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: "contacts-get-all"
+      PackageType: Image
+      Role: !Ref LambdaRoleArn
+      Timeout: 10
+      MemorySize: 256
+      Architectures:
+        - !Ref Architecture
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+      Code:
+        ImageUri: !Ref ImageUri
+      ImageConfig:
+        Command:
+          - "get_all.handler"
+
+Outputs:
+  GetAllArn:
+    Value: !GetAtt GetAllFn.Arn
+    Export:
+      Name: "ContactsLambda-GetAllArn"

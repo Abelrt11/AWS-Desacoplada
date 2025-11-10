@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Lambda (Image) GET /contacts/{id}"
+
+Parameters:
+  TableName:
+    Type: String
+    Default: "contacts"
+  ImageUri:
+    Type: String
+    Default: ""
+    Description: "ECR image URI"
+  LambdaRoleArn:
+    Type: String
+    Description: "ARN de un rol existente (p. ej., LabRole)"
+  Architecture:
+    Type: String
+    Default: "x86_64"
+    AllowedValues: [ "x86_64", "arm64" ]
+
+Resources:
+  GetOneFn:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: "contacts-get-one"
+      PackageType: Image
+      Role: !Ref LambdaRoleArn
+      Timeout: 10
+      MemorySize: 256
+      Architectures:
+        - !Ref Architecture
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+      Code:
+        ImageUri: !Ref ImageUri
+      ImageConfig:
+        Command:
+          - "get_one.handler"
+
+Outputs:
+  GetOneArn:
+    Value: !GetAtt GetOneFn.Arn
+    Export:
+      Name: "ContactsLambda-GetOneArn"

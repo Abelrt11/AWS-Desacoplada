@@ -1,0 +1,43 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Lambda (Image) PUT /contacts/{id}"
+
+Parameters:
+  TableName:
+    Type: String
+    Default: "contacts"
+  ImageUri:
+    Type: String
+    Default: ""
+  LambdaRoleArn:
+    Type: String
+    Description: "ARN de un rol existente (p. ej., LabRole)"
+  Architecture:
+    Type: String
+    Default: "x86_64"
+    AllowedValues: [ "x86_64", "arm64" ]
+
+Resources:
+  UpdateFn:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: "contacts-update"
+      PackageType: Image
+      Role: !Ref LambdaRoleArn
+      Timeout: 10
+      MemorySize: 256
+      Architectures:
+        - !Ref Architecture
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+      Code:
+        ImageUri: !Ref ImageUri
+      ImageConfig:
+        Command:
+          - "update.handler"
+
+Outputs:
+  UpdateArn:
+    Value: !GetAtt UpdateFn.Arn
+    Export:
+      Name: "ContactsLambda-UpdateArn"

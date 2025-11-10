@@ -1,0 +1,43 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Lambda (Image) DELETE /contacts/{id}"
+
+Parameters:
+  TableName:
+    Type: String
+    Default: "contacts"
+  ImageUri:
+    Type: String
+    Default: ""
+  LambdaRoleArn:
+    Type: String
+    Description: "ARN de un rol existente (p. ej., LabRole)"
+  Architecture:
+    Type: String
+    Default: "x86_64"
+    AllowedValues: [ "x86_64", "arm64" ]
+
+Resources:
+  DeleteFn:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: "contacts-delete"
+      PackageType: Image
+      Role: !Ref LambdaRoleArn
+      Timeout: 10
+      MemorySize: 256
+      Architectures:
+        - !Ref Architecture
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+      Code:
+        ImageUri: !Ref ImageUri
+      ImageConfig:
+        Command:
+          - "delete.handler"
+
+Outputs:
+  DeleteArn:
+    Value: !GetAtt DeleteFn.Arn
+    Export:
+      Name: "ContactsLambda-DeleteArn"
